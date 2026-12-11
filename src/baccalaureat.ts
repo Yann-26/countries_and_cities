@@ -1,4 +1,4 @@
-import { normalize, normalizeCountry } from './normalize.js';
+import { normalize, normalizeCountry, withoutArticle } from './normalize.js';
 import type { City, Country } from './types.js';
 import { NO_TYPOS, WordIndex, type FuzzyOptions, type WordEntry, type WordMatch } from './word-index.js';
 
@@ -28,19 +28,41 @@ export function countryEntries(countries: Iterable<Country>): WordEntry[] {
 
 /**
  * Pour le jeu, une ville est identifiée par son nom : « Paris » est la même réponse quel que soit le pays.
- * Ses surnoms (Babi, Yakro) renvoient à la même réponse que le nom officiel.
+ * Son nom d'origine (London) et ses surnoms (Babi, Yakro) renvoient à la même réponse que son nom français.
+ * Un nom qui commence par un article est accepté avec et sans lui.
  */
 export function cityEntries(cities: Iterable<City>): WordEntry[] {
+  const list = [...cities];
+  // « London » désigne Londres : toute ville qui porte le nom d'origine d'une ville traduite
+  // (London au Canada, aux États-Unis…) compte comme la même réponse que celle-ci.
+  const translatedId = new Map<string, string>();
+  for (const city of list) {
+    if (!city.localName) continue;
+    const key = normalize(city.localName);
+    if (key && !translatedId.has(key)) translatedId.set(key, normalize(city.name));
+  }
+
   const byId = new Map<string, WordEntry>();
-  for (const city of cities) {
-    const id = normalize(city.name);
-    if (!id) continue;
+  for (const city of list) {
+    const own = normalize(city.name);
+    if (!own) continue;
+    const id = translatedId.get(own) ?? own;
+    const written = [city.name, ...(city.localName ? [city.localName] : []), ...(city.aliases ?? [])];
+    // « Le Caire » est accepté à L comme à C (« Caire »).
+    const names = written.flatMap((n) => (withoutArticle(n) === n ? [n] : [n, withoutArticle(n)]));
+    const label = id === own ? city.name : undefined;
     const entry = byId.get(id);
-    if (entry) entry.names.push(...(city.aliases ?? []));
-    else byId.set(id, { id, label: city.name, names: [city.name, ...(city.aliases ?? [])] });
+    if (!entry) byId.set(id, { id, label: label ?? city.name, names });
+    else {
+      entry.names.push(...names);
+      // Le nom affiché est celui de la ville traduite ; entre homonymes, l'écriture la plus accentuée (« Pékin »).
+      if (label && (normalize(entry.label) !== id || accentCount(label) > accentCount(entry.label))) entry.label = label;
+    }
   }
   return [...byId.values()];
 }
+
+const accentCount = (name: string): number => name.normalize('NFD').replace(/[^\p{M}]/gu, '').length;
 
 export function createCategories(
   data: { countries: Iterable<Country>; cities: Iterable<City> },

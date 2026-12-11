@@ -14,11 +14,14 @@ Ce dépôt contient trois choses :
 | `data/overrides.json` | Corrections manuelles : noms non reconnus, codes exclus, alias (RCI, RDC, Babi, Yakro…), communes d'Abidjan. |
 | `scripts/build-reference.ts` | Fusionne les sources brutes et `overrides.json` pour produire `reference/`. |
 | `reference/countries.json` | 249 pays : `{ code, nameFr, nameEn, aliases }`. |
-| `reference/cities.json` | 166 669 villes : `{ name, country, lat?, lng?, parent?, kind?, aliases? }`. |
+| `data/city-names-fr.json` | Noms français des villes (2 426), extraits de GeoNames par `scripts/extract-french-city-names.ts`. |
+| `reference/cities.json` | 166 669 villes : `{ name, localName?, country, lat?, lng?, parent?, kind?, aliases? }`. `name` est en français quand une traduction existe (« Londres »), `localName` garde le nom d'origine (« London »). |
 | `reference/build-report.json` | Bilan de la génération : nombre d'entrées, noms ignorés, noms non rattachés (aucun pour l'instant). |
 | `src/` | Code de la bibliothèque : normalisation, index par lettre, correction des manches. |
 
 Les noms de pays en français et en anglais viennent des données CLDR incluses dans Node (`Intl.DisplayNames`). Les sources brutes servent à rattacher les villes et à repérer les écritures alternatives.
+
+Les noms français des villes viennent de [GeoNames](https://www.geonames.org) (licence CC BY 4.0). Une traduction GeoNames fausse se corrige dans `cityNamesFr` de `data/overrides.json` : une chaîne remplace la traduction, `null` garde le nom d'origine.
 
 ## Commandes
 
@@ -64,3 +67,5 @@ scoreRound(categories, 'C', [
 
   Ces réglages se changent avec `createCategories(data, { countryFuzzy, cityFuzzy })`.
 - Une ville est identifiée par son nom, quel que soit son pays : « Paris » est une seule réponse.
+- Une ville s'affiche en français. Son nom d'origine reste accepté et compte comme la même réponse : « London » et « Londres » se partagent le point.
+- Une ville qui commence par un article est acceptée avec et sans lui : « Le Caire » vaut pour L comme pour C.

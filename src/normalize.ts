@@ -30,9 +30,14 @@ export function normalize(input: string): string {
 // Articles français placés devant un nom de pays : « la France », « les Comores », « l’Inde ».
 const LEADING_ARTICLE = /^\s*(?:(?:le|la|les)\s+|l\s*['’]\s*)/i;
 
+/** Retire l'article français en tête : « Le Caire » → « Caire ». */
+export function withoutArticle(input: string): string {
+  return input.replace(LEADING_ARTICLE, '');
+}
+
 /** Normalise un nom de pays en ignorant l'article français en tête. */
 export function normalizeCountry(input: string): string {
-  return normalize(input.replace(LEADING_ARTICLE, ''));
+  return normalize(withoutArticle(input));
 }
 
 /** Première lettre (A à Z) d'une forme normalisée, ou null si elle commence par un chiffre ou est vide. */
