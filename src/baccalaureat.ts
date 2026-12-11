@@ -6,8 +6,11 @@ import { NO_TYPOS, WordIndex, type FuzzyOptions, type WordEntry, type WordMatch 
 export const POINTS_UNIQUE = 2;
 export const POINTS_SHARED = 1;
 
-/** Par défaut : une faute de frappe tolérée sur les noms de pays d'au moins 7 lettres, aucune sur les villes. */
-export const DEFAULT_COUNTRY_FUZZY: FuzzyOptions = { maxTypos: 1, minLength: 7 };
+/**
+ * Par défaut, aucune faute d'orthographe n'est tolérée : le jeu sert aussi à apprendre à écrire juste.
+ * Seuls les accents, la casse, les espaces, tirets et apostrophes sont ignorés (« cote divoire » = « Côte d'Ivoire »).
+ */
+export const DEFAULT_COUNTRY_FUZZY: FuzzyOptions = NO_TYPOS;
 export const DEFAULT_CITY_FUZZY: FuzzyOptions = NO_TYPOS;
 
 export interface CategoryOptions {

@@ -43,9 +43,16 @@ describe('correction avec la référence', () => {
     expect(categories.pays.find('RCI', 'C')).toBeNull();
   });
 
-  it('tolère une faute sur un nom de pays long, pas sur un court', () => {
-    expect(categories.pays.find('Senegla', 'S')).toMatchObject({ id: 'SN', exact: false });
+  it("refuse les fautes d'orthographe mais ignore accents et ponctuation", () => {
+    expect(categories.pays.find('Senegla', 'S')).toBeNull();
+    expect(categories.pays.find('Senegal', 'S')?.id).toBe('SN');
     expect(categories.pays.find('Malo', 'M')).toBeNull();
+    expect(categories.ville.find('Abidjann', 'A')).toBeNull();
+  });
+
+  it('peut tolérer une faute si on le demande explicitement', async () => {
+    const tolerant = createCategories(await loadReference(), { countryFuzzy: { maxTypos: 1, minLength: 7 } });
+    expect(tolerant.pays.find('Senegla', 'S')).toMatchObject({ id: 'SN', exact: false });
   });
 
   it('reconnaît les villes, leurs surnoms et les communes', () => {

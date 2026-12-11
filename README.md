@@ -61,11 +61,9 @@ scoreRound(categories, 'C', [
   - réponse juste et unique : 2 points ;
   - réponse juste donnée par plusieurs joueurs : 1 point chacun ;
   - réponse fausse ou vide : 0.
-- Fautes de frappe :
-  - pays : une faute tolérée (lettre en trop, en moins, changée ou deux lettres inversées) si le nom fait au moins 7 lettres ;
-  - villes : aucune faute tolérée, car la liste est trop longue et une faute tomberait souvent sur une autre ville.
+- Orthographe stricte : une réponse mal écrite vaut 0 (« Senegla » n'est pas accepté). Le jeu sert aussi à apprendre à écrire juste. Seuls les accents, la casse, les espaces, les tirets et les apostrophes sont ignorés.
 
-  Ces réglages se changent avec `createCategories(data, { countryFuzzy, cityFuzzy })`.
+  Une tolérance reste possible pour un autre mode de jeu, avec `createCategories(data, { countryFuzzy: { maxTypos: 1, minLength: 7 } })`.
 - Une ville est identifiée par son nom, quel que soit son pays : « Paris » est une seule réponse.
 - Une ville s'affiche en français. Son nom d'origine reste accepté et compte comme la même réponse : « London » et « Londres » se partagent le point.
 - Une ville qui commence par un article est acceptée avec et sans lui : « Le Caire » vaut pour L comme pour C.
