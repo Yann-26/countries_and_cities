@@ -1,0 +1,97 @@
+{
+  "excludedCodes": [
+    "EU", "EZ", "QO", "UN", "XA", "XB", "ZZ",
+    "AC", "AQ", "CP", "CQ", "DG", "EA", "IC", "TA",
+    "AN", "BU", "CS", "DD", "DY", "FX", "HV", "NH", "RH", "SU", "TP", "UK", "VD", "YD", "YU", "ZR"
+  ],
+  "ignoredSourceNames": [
+    "Union européenne",
+    "régions éloignées de l’Océanie",
+    "Antarctique",
+    "Antilles néerlandaises",
+    "Serbie-et-Monténégro",
+    "Ceuta et Melilla",
+    "Diego Garcia",
+    "Île Clipperton",
+    "Île de l'Ascension",
+    "Îles Canaries",
+    "Tristan da Cunha"
+  ],
+  "countryNames": {
+    "Brunéi Darussalam": "BN",
+    "Cabo Verde": "CV",
+    "Czech Republic": "CZ",
+    "République tchèque": "CZ",
+    "États fédérés de Micronésie": "FM",
+    "Federated States of Micronesia": "FM",
+    "Falkland Islands (Islas Malvinas)": "FK",
+    "Hashemite Kingdom of Jordan": "JO",
+    "Hong Kong": "HK",
+    "Îles Cocos - Keeling": "CC",
+    "Îles Turks et Caïques": "TC",
+    "Kirghizistan": "KG",
+    "Macau": "MO",
+    "Macedonia": "MK",
+    "Macédoine": "MK",
+    "Myanmar": "MM",
+    "Palestine": "PS",
+    "Territoire palestinien": "PS",
+    "Gaza Strip": "PS",
+    "West Bank": "PS",
+    "Pitcairn": "PN",
+    "Republic of Korea": "KR",
+    "Republic of Lithuania": "LT",
+    "Republic of Moldova": "MD",
+    "République démocratique du Congo": "CD",
+    "Saint Helena, Ascension, and Tristan da Cunha": "SH",
+    "Saint Vincent and the Grenadines": "VC",
+    "Saint-Kitts-et-Nevis": "KN",
+    "Svalbard": "SJ",
+    "Svalbard et Île Jan Mayen": "SJ",
+    "Swaziland": "SZ",
+    "The Bahamas": "BS",
+    "The Gambia": "GM",
+    "Turkey": "TR",
+    "Bonaire, Sint Eustatius, and Saba": "BQ",
+    "South Georgia and South Sandwich Islands": "GS"
+  },
+  "sourceCountryNames": {
+    "cities per countries.json": { "Congo": "CD" }
+  },
+  "countryAliases": {
+    "CI": ["RCI", "Cote d'Ivoire", "Ivory Coast"],
+    "CD": ["RDC", "Congo-Kinshasa"],
+    "CG": ["Congo", "République du Congo"],
+    "US": ["USA", "Etats-Unis d'Amérique"],
+    "GB": ["UK", "Grande-Bretagne"],
+    "NL": ["Hollande"],
+    "MM": ["Birmanie"],
+    "TR": ["Turquie"],
+    "CZ": ["Tchéquie", "République tchèque"],
+    "KR": ["Corée du Sud"],
+    "KP": ["Corée du Nord"],
+    "SZ": ["Swaziland"],
+    "MK": ["Macédoine"],
+    "BY": ["Biélorussie", "Bélarus"],
+    "PS": ["Palestine"]
+  },
+  "cityAliases": {
+    "CI": {
+      "Abidjan": ["Babi"],
+      "Yamoussoukro": ["Yakro"],
+      "Grand-Bassam": ["Bassam"],
+      "Attiecoubé": ["Attécoubé"]
+    }
+  },
+  "extraCities": [],
+  "communes": {
+    "abidjan": {
+      "country": "CI",
+      "parent": "Abidjan",
+      "names": [
+        "Abobo", "Adjamé", "Attiecoubé", "Cocody", "Koumassi", "Marcory", "Plateau",
+        "Port-Bouët", "Treichville", "Yopougon", "Anyama", "Bingerville", "Songon"
+      ]
+    }
+  }
+}

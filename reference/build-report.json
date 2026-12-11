@@ -1,0 +1,57 @@
+{
+  "countries": 249,
+  "cities": 166669,
+  "citiesWithoutCoordinates": 37965,
+  "citiesMerged": 102954,
+  "unresolvedCountryNames": [],
+  "ignoredCountryNames": [
+    {
+      "source": "countries.json",
+      "name": "Antarctique"
+    },
+    {
+      "source": "countries.json",
+      "name": "Antilles néerlandaises"
+    },
+    {
+      "source": "countries.json",
+      "name": "Ceuta et Melilla"
+    },
+    {
+      "source": "countries.json",
+      "name": "Diego Garcia"
+    },
+    {
+      "source": "countries.json",
+      "name": "Île Clipperton"
+    },
+    {
+      "source": "countries.json",
+      "name": "Île de l'Ascension"
+    },
+    {
+      "source": "countries.json",
+      "name": "Îles Canaries"
+    },
+    {
+      "source": "countries.json",
+      "name": "régions éloignées de l’Océanie"
+    },
+    {
+      "source": "countries.json",
+      "name": "Serbie-et-Monténégro"
+    },
+    {
+      "source": "countries.json",
+      "name": "Tristan da Cunha"
+    },
+    {
+      "source": "countries.json",
+      "name": "Union européenne"
+    },
+    {
+      "source": "countries cities.json",
+      "name": "AQ"
+    }
+  ]
+}
