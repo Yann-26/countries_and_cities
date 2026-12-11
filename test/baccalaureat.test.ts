@@ -81,6 +81,27 @@ describe('correction avec la référence', () => {
   });
 });
 
+describe('données de référence', () => {
+  it('toutes les communes d’Abidjan ont des coordonnées', async () => {
+    const { cities } = await loadReference();
+    const communes = cities.filter((c) => c.parent === 'Abidjan');
+    expect(communes).toHaveLength(13);
+    for (const c of communes) {
+      expect(c.lat, c.name).toBeGreaterThan(5.2);
+      expect(c.lat, c.name).toBeLessThan(5.55);
+      expect(c.lng, c.name).toBeGreaterThan(-4.3);
+      expect(c.lng, c.name).toBeLessThan(-3.85);
+    }
+  });
+
+  it('les territoires comptent comme pays', async () => {
+    const categories = createCategories(await loadReference());
+    expect(categories.pays.find('Guadeloupe', 'G')?.id).toBe('GP');
+    expect(categories.pays.find('Groenland', 'G')?.id).toBe('GL');
+    expect(categories.pays.find('Porto Rico', 'P')?.id).toBe('PR');
+  });
+});
+
 describe('scoreRound', () => {
   const categories = createCategories({
     countries: [
