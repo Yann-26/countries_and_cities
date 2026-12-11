@@ -70,6 +70,7 @@ import countries from '@yann26/reference-data/countries.json' with { type: 'json
 
 - Comparaison sans accents, sans casse, sans espaces ni ponctuation. L'article devant un pays est ignoré : « la France » vaut « France ».
 - La réponse doit commencer par la lettre tirée au sort.
+- Tous les codes ISO 3166-1 comptent comme pays, territoires compris : la Guadeloupe, le Groenland ou Porto Rico sont acceptés.
 - Les alias désignent la même réponse que le nom officiel. Par exemple, « RCI » et « Côte d'Ivoire » donnent le même pays, et deux joueurs qui les écrivent se partagent le point.
 - Barème :
   - réponse juste et unique : 2 points ;

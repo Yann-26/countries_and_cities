@@ -31,6 +31,8 @@ interface Overrides {
   communes: Record<string, { country: string; parent: string; names: string[] }>;
   /** Corrections des noms français : une chaîne remplace le nom GeoNames, null garde le nom d'origine. */
   cityNamesFr: Record<string, Record<string, string | null>>;
+  /** Coordonnées [lat, lng] ajoutées à la main (GeoNames) pour les villes qui n'en ont pas dans les sources. */
+  cityCoordinates: Record<string, Record<string, [number, number]>>;
 }
 
 const overrides = readJson<Overrides>('data/overrides.json');
@@ -167,6 +169,16 @@ for (const [country, byCity] of Object.entries(overrides.cityAliases)) {
     const city = cities.get(`${country}:${normalize(cityName)}`);
     if (!city) throw new Error(`Alias pour une ville inconnue : ${cityName} (${country})`);
     city.aliases = aliases;
+  }
+}
+
+// 5. ter Coordonnées manquantes (communes d'Abidjan…).
+for (const [country, byCity] of Object.entries(overrides.cityCoordinates)) {
+  for (const [cityName, [lat, lng]] of Object.entries(byCity)) {
+    const city = cities.get(`${country}:${normalize(cityName)}`);
+    if (!city) throw new Error(`Coordonnées pour une ville inconnue : ${cityName} (${country})`);
+    city.lat = lat;
+    city.lng = lng;
   }
 }
 

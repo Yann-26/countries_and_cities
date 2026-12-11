@@ -1,7 +1,7 @@
 {
   "countries": 249,
   "cities": 166669,
-  "citiesWithoutCoordinates": 37965,
+  "citiesWithoutCoordinates": 37956,
   "citiesMerged": 102954,
   "citiesTranslated": 2423,
   "unresolvedCountryNames": [],

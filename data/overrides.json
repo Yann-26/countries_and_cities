@@ -98,5 +98,18 @@
     "AR": { "Catamarca": null },
     "IN": { "Prayagraj": null },
     "UY": { "Florida": null }
+  },
+  "cityCoordinates": {
+    "CI": {
+      "Adjamé": [5.35053, -4.02464],
+      "Attiecoubé": [5.33333, -4.03333],
+      "Cocody": [5.33507, -4.0039],
+      "Koumassi": [5.29716, -3.96753],
+      "Plateau": [5.32183, -4.01967],
+      "Port-Bouët": [5.25677, -3.96299],
+      "Songon": [5.3196, -4.25415],
+      "Treichville": [5.28812, -4.00626],
+      "Yopougon": [5.33472, -4.07]
+    }
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "@yann26/reference-data",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Référentiel pays/villes normalisé (ISO 3166-1, noms français) et correcteur automatique du jeu du Baccalauréat",
   "license": "MIT",
   "type": "module",
