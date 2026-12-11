@@ -1,9 +1,9 @@
-# @yann-assiri/reference-data
+# @yann26/reference-data
 
 Référentiel pays/villes et correction automatique du Baccalauréat.
 
 ```bash
-npm install @yann-assiri/reference-data
+npm install @yann26/reference-data
 ```
 
 Ce dépôt contient trois choses :
@@ -46,7 +46,7 @@ npm test
 ## Utilisation
 
 ```ts
-import { createCategories, loadReference, scoreRound } from '@yann-assiri/reference-data';
+import { createCategories, loadReference, scoreRound } from '@yann26/reference-data';
 
 const categories = createCategories(await loadReference()); // environ 0,7 s, à faire une fois au démarrage
 
@@ -61,7 +61,7 @@ scoreRound(categories, 'C', [
 Les données brutes sont aussi exportées pour un usage sans le correcteur (site public, dashboard…) :
 
 ```ts
-import countries from '@yann-assiri/reference-data/countries.json' with { type: 'json' };
+import countries from '@yann26/reference-data/countries.json' with { type: 'json' };
 ```
 
 `loadReference` lit les fichiers avec `node:fs` : le correcteur tourne côté serveur (Node 20 ou plus). C'est là que la correction doit se faire, pour que personne ne puisse tricher.
