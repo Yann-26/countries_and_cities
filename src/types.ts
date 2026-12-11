@@ -9,7 +9,10 @@ export interface Country {
 
 /** Une ville du référentiel ; une seule entrée par pays et par nom normalisé. */
 export interface City {
+  /** Nom affiché, en français quand il existe (« Londres »). */
   name: string;
+  /** Nom d'origine quand il diffère du nom français (« London ») ; il reste une réponse acceptée. */
+  localName?: string;
   /** Code ISO du pays. */
   country: string;
   lat?: number;

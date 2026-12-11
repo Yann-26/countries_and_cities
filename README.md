@@ -1,4 +1,10 @@
-# Référentiel pays/villes et correction du Baccalauréat
+# @yann-assiri/reference-data
+
+Référentiel pays/villes et correction automatique du Baccalauréat.
+
+```bash
+npm install @yann-assiri/reference-data
+```
 
 Ce dépôt contient trois choses :
 
@@ -14,11 +20,14 @@ Ce dépôt contient trois choses :
 | `data/overrides.json` | Corrections manuelles : noms non reconnus, codes exclus, alias (RCI, RDC, Babi, Yakro…), communes d'Abidjan. |
 | `scripts/build-reference.ts` | Fusionne les sources brutes et `overrides.json` pour produire `reference/`. |
 | `reference/countries.json` | 249 pays : `{ code, nameFr, nameEn, aliases }`. |
-| `reference/cities.json` | 166 669 villes : `{ name, country, lat?, lng?, parent?, kind?, aliases? }`. |
+| `data/city-names-fr.json` | Noms français des villes (2 426), extraits de GeoNames par `scripts/extract-french-city-names.ts`. |
+| `reference/cities.json` | 166 669 villes : `{ name, localName?, country, lat?, lng?, parent?, kind?, aliases? }`. `name` est en français quand une traduction existe (« Londres »), `localName` garde le nom d'origine (« London »). |
 | `reference/build-report.json` | Bilan de la génération : nombre d'entrées, noms ignorés, noms non rattachés (aucun pour l'instant). |
 | `src/` | Code de la bibliothèque : normalisation, index par lettre, correction des manches. |
 
 Les noms de pays en français et en anglais viennent des données CLDR incluses dans Node (`Intl.DisplayNames`). Les sources brutes servent à rattacher les villes et à repérer les écritures alternatives.
+
+Les noms français des villes viennent de [GeoNames](https://www.geonames.org) (licence CC BY 4.0). Une traduction GeoNames fausse se corrige dans `cityNamesFr` de `data/overrides.json` : une chaîne remplace la traduction, `null` garde le nom d'origine.
 
 ## Commandes
 
@@ -37,7 +46,7 @@ npm test
 ## Utilisation
 
 ```ts
-import { createCategories, loadReference, scoreRound } from '@platform/reference-data';
+import { createCategories, loadReference, scoreRound } from '@yann-assiri/reference-data';
 
 const categories = createCategories(await loadReference()); // environ 0,7 s, à faire une fois au démarrage
 
@@ -49,6 +58,14 @@ scoreRound(categories, 'C', [
 // koffi : pays partagé (1) + ville unique (2) = 3
 ```
 
+Les données brutes sont aussi exportées pour un usage sans le correcteur (site public, dashboard…) :
+
+```ts
+import countries from '@yann-assiri/reference-data/countries.json' with { type: 'json' };
+```
+
+`loadReference` lit les fichiers avec `node:fs` : le correcteur tourne côté serveur (Node 20 ou plus). C'est là que la correction doit se faire, pour que personne ne puisse tricher.
+
 ## Règles de correction
 
 - Comparaison sans accents, sans casse, sans espaces ni ponctuation. L'article devant un pays est ignoré : « la France » vaut « France ».
@@ -58,9 +75,19 @@ scoreRound(categories, 'C', [
   - réponse juste et unique : 2 points ;
   - réponse juste donnée par plusieurs joueurs : 1 point chacun ;
   - réponse fausse ou vide : 0.
-- Fautes de frappe :
-  - pays : une faute tolérée (lettre en trop, en moins, changée ou deux lettres inversées) si le nom fait au moins 7 lettres ;
-  - villes : aucune faute tolérée, car la liste est trop longue et une faute tomberait souvent sur une autre ville.
+- Orthographe stricte : une réponse mal écrite vaut 0 (« Senegla » n'est pas accepté). Le jeu sert aussi à apprendre à écrire juste. Seuls les accents, la casse, les espaces, les tirets et les apostrophes sont ignorés.
 
-  Ces réglages se changent avec `createCategories(data, { countryFuzzy, cityFuzzy })`.
+  Une tolérance reste possible pour un autre mode de jeu, avec `createCategories(data, { countryFuzzy: { maxTypos: 1, minLength: 7 } })`.
 - Une ville est identifiée par son nom, quel que soit son pays : « Paris » est une seule réponse.
+- Une ville s'affiche en français. Son nom d'origine reste accepté et compte comme la même réponse : « London » et « Londres » se partagent le point.
+- Une ville qui commence par un article est acceptée avec et sans lui : « Le Caire » vaut pour L comme pour C.
+
+## Publier une nouvelle version
+
+1. Monter la version : `npm version patch` (ou `minor`), ce qui crée aussi le tag `vX.Y.Z`.
+2. Pousser le tag : `git push --follow-tags`.
+3. Le workflow `release.yml` lance les tests puis publie sur npm. Il utilise le secret `NPM_TOKEN` du dépôt GitHub.
+
+## Licence
+
+Code sous licence [MIT](LICENSE). Les données dérivent de GeoNames (CC BY 4.0) et d'Unicode CLDR : voir [NOTICE.md](NOTICE.md) pour les sources et l'attribution à afficher.

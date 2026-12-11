@@ -29,6 +29,8 @@ interface Overrides {
   cityAliases: Record<string, Record<string, string[]>>;
   extraCities: Array<{ country: string; name: string; parent?: string; kind?: 'commune' }>;
   communes: Record<string, { country: string; parent: string; names: string[] }>;
+  /** Corrections des noms français : une chaîne remplace le nom GeoNames, null garde le nom d'origine. */
+  cityNamesFr: Record<string, Record<string, string | null>>;
 }
 
 const overrides = readJson<Overrides>('data/overrides.json');
@@ -168,6 +170,27 @@ for (const [country, byCity] of Object.entries(overrides.cityAliases)) {
   }
 }
 
+// 5 bis. Noms français des villes (GeoNames, voir scripts/extract-french-city-names.ts).
+// Le nom français devient le nom affiché ; le nom d'origine reste accepté comme réponse.
+const frenchNames = readJson<Array<{ country: string; name: string; nameFr: string }>>('data/city-names-fr.json');
+const translations = new Map(frenchNames.map((e) => [`${e.country}:${normalize(e.name)}`, e.nameFr]));
+for (const [country, byCity] of Object.entries(overrides.cityNamesFr)) {
+  for (const [cityName, nameFr] of Object.entries(byCity)) {
+    const key = `${country}:${normalize(cityName)}`;
+    if (!cities.has(key)) throw new Error(`Nom français pour une ville inconnue : ${cityName} (${country})`);
+    if (nameFr === null) translations.delete(key);
+    else translations.set(key, nameFr);
+  }
+}
+let citiesTranslated = 0;
+for (const [key, nameFr] of translations) {
+  const city = cities.get(key);
+  if (!city || normalize(nameFr) === normalize(city.name)) continue;
+  city.localName = city.name;
+  city.name = nameFr;
+  citiesTranslated++;
+}
+
 // 6. Pays : noms officiels CLDR, alias issus des fichiers bruts et des correspondances manuelles.
 for (const code of Object.keys(overrides.countryAliases)) usedCodes.add(code);
 const countries: Country[] = [...usedCodes].sort().map((code) => {
@@ -205,6 +228,7 @@ writeFileSync(
       cities: sortedCities.length,
       citiesWithoutCoordinates: report.citiesWithoutCoordinates,
       citiesMerged: report.citiesMerged,
+      citiesTranslated,
       unresolvedCountryNames: distinct(report.unresolvedCountryNames),
       ignoredCountryNames: distinct(report.ignoredCountryNames),
     },
@@ -215,6 +239,6 @@ writeFileSync(
 
 console.log(
   `${countries.length} pays, ${sortedCities.length} villes ` +
-    `(${report.citiesWithoutCoordinates} sans coordonnées, ${report.citiesMerged} doublons fusionnés), ` +
+    `(${report.citiesWithoutCoordinates} sans coordonnées, ${report.citiesMerged} doublons fusionnés, ${citiesTranslated} traduites en français), ` +
     `${distinct(report.unresolvedCountryNames).length} noms de pays non rattachés.`,
 );

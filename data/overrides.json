@@ -93,5 +93,10 @@
         "Port-Bouët", "Treichville", "Yopougon", "Anyama", "Bingerville", "Songon"
       ]
     }
+  },
+  "cityNamesFr": {
+    "AR": { "Catamarca": null },
+    "IN": { "Prayagraj": null },
+    "UY": { "Florida": null }
   }
 }

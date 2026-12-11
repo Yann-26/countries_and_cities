@@ -43,9 +43,16 @@ describe('correction avec la référence', () => {
     expect(categories.pays.find('RCI', 'C')).toBeNull();
   });
 
-  it('tolère une faute sur un nom de pays long, pas sur un court', () => {
-    expect(categories.pays.find('Senegla', 'S')).toMatchObject({ id: 'SN', exact: false });
+  it("refuse les fautes d'orthographe mais ignore accents et ponctuation", () => {
+    expect(categories.pays.find('Senegla', 'S')).toBeNull();
+    expect(categories.pays.find('Senegal', 'S')?.id).toBe('SN');
     expect(categories.pays.find('Malo', 'M')).toBeNull();
+    expect(categories.ville.find('Abidjann', 'A')).toBeNull();
+  });
+
+  it('peut tolérer une faute si on le demande explicitement', async () => {
+    const tolerant = createCategories(await loadReference(), { countryFuzzy: { maxTypos: 1, minLength: 7 } });
+    expect(tolerant.pays.find('Senegla', 'S')).toMatchObject({ id: 'SN', exact: false });
   });
 
   it('reconnaît les villes, leurs surnoms et les communes', () => {
@@ -56,6 +63,21 @@ describe('correction avec la référence', () => {
     expect(categories.ville.find('Bouaké', 'B')).not.toBeNull();
     expect(categories.ville.find('Paris', 'P')).not.toBeNull();
     expect(categories.ville.find('Pariss', 'P')).toBeNull();
+  });
+
+  it('affiche les villes en français et accepte aussi leur nom d’origine', () => {
+    expect(categories.ville.find('Londres', 'L')?.label).toBe('Londres');
+    expect(categories.ville.find('London', 'L')?.label).toBe('Londres');
+    expect(categories.ville.find('London', 'L')?.id).toBe(categories.ville.find('Londres', 'L')?.id);
+    expect(categories.ville.find('Pekin', 'P')?.label).toBe('Pékin');
+    expect(categories.ville.find('Beijing', 'B')?.label).toBe('Pékin');
+    expect(categories.ville.find('Geneve', 'G')?.label).toBe('Genève');
+  });
+
+  it("accepte une ville avec ou sans l'article", () => {
+    expect(categories.ville.find('Le Caire', 'L')?.label).toBe('Le Caire');
+    expect(categories.ville.find('Caire', 'C')?.label).toBe('Le Caire');
+    expect(categories.ville.find('Cairo', 'C')?.label).toBe('Le Caire');
   });
 });
 
@@ -80,6 +102,22 @@ describe('scoreRound', () => {
     expect(ama).toMatchObject({ total: 3, byCategory: { pays: { status: 'shared', points: 1 }, ville: { status: 'unique', points: 2 } } });
     expect(koffi).toMatchObject({ total: 3, byCategory: { pays: { status: 'shared' }, ville: { status: 'unique' } } });
     expect(awa).toMatchObject({ total: 2, byCategory: { pays: { status: 'unique' }, ville: { status: 'invalid', points: 0 } } });
+  });
+
+  it('le nom d’origine et le nom français d’une ville sont la même réponse', () => {
+    const villes = createCategories({
+      countries: [],
+      cities: [
+        { name: 'London', country: 'CA' },
+        { name: 'Londres', localName: 'London', country: 'GB' },
+      ],
+    });
+    const [a, b] = scoreRound(villes, 'L', [
+      { playerId: 'a', answers: { ville: 'London' } },
+      { playerId: 'b', answers: { ville: 'Londres' } },
+    ]);
+    expect(a!.byCategory.ville).toMatchObject({ status: 'shared', points: 1, match: { label: 'Londres' } });
+    expect(b!.byCategory.ville).toMatchObject({ status: 'shared', points: 1, match: { label: 'Londres' } });
   });
 
   it('un alias compte comme la même réponse, une case vide vaut 0', () => {

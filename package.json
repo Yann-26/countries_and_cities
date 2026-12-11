@@ -1,16 +1,56 @@
 {
-  "name": "@platform/reference-data",
+  "name": "@yann-assiri/reference-data",
   "version": "0.1.0",
-  "private": true,
-  "description": "Référentiel pays/villes normalisé et validateur du Baccalauréat",
+  "description": "Référentiel pays/villes normalisé (ISO 3166-1, noms français) et correcteur automatique du jeu du Baccalauréat",
+  "license": "MIT",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./countries.json": "./reference/countries.json",
+    "./cities.json": "./reference/cities.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "reference/countries.json",
+    "reference/cities.json",
+    "NOTICE.md"
+  ],
+  "sideEffects": false,
+  "keywords": [
+    "countries",
+    "cities",
+    "pays",
+    "villes",
+    "iso-3166",
+    "french",
+    "geonames",
+    "baccalaureat",
+    "petit-bac",
+    "word-game"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yann-26/countries_and_cities.git"
+  },
+  "homepage": "https://github.com/Yann-26/countries_and_cities#readme",
+  "bugs": {
+    "url": "https://github.com/Yann-26/countries_and_cities/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build:reference": "tsx scripts/build-reference.ts",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "engines": {
     "node": ">=20"
