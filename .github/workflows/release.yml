@@ -6,7 +6,7 @@ on:
 
 permissions:
   contents: read
-  id-token: write # provenance npm
+  id-token: write # provenance npm (dépôt public uniquement)
 
 jobs:
   publish:
@@ -26,6 +26,14 @@ jobs:
             echo "Le tag $GITHUB_REF_NAME ne correspond pas à la version $version de package.json"
             exit 1
           fi
-      - run: npm publish --provenance --access public
+      # La provenance npm n'est acceptée que depuis un dépôt public.
+      - name: Publier sur npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          REPO_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          if [ "$REPO_PRIVATE" = "true" ]; then
+            npm publish --access public
+          else
+            npm publish --provenance --access public
+          fi
